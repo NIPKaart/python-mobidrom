@@ -18,7 +18,7 @@ An unofficial Python package for MOBIDROM Parking Light data in North Rhine-West
 ## About
 
 MOBIDROM publishes parking information from municipalities, transport networks and parking operators.
-The package currently provides an installable Python module. Follow the [async client work][client] for data retrieval.
+The package includes the asynchronous HTTP client. Public methods for retrieving Parking Light datasets are [in development][client].
 
 ## Installation
 
@@ -38,14 +38,24 @@ The first client will target three kinds of Parking Light feeds:
 
 One location can represent multiple spaces. A garage's general free-space count cannot tell you whether an accessible bay is available.
 
-## Example
+### Example
 
-Check which version you installed:
+Open and close a client without requesting data:
 
 ```python
-import mobidrom
+import asyncio
 
-print(mobidrom.__version__)
+from mobidrom import MOBIDROM
+
+
+async def main() -> None:
+    """Open a client with a ten-second request timeout."""
+    async with MOBIDROM(request_timeout=10) as client:
+        print(client.request_timeout)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
 ```
 
 ## Use cases
@@ -56,44 +66,74 @@ Both collectors require Python 3.14 or newer.
 
 ## Contributing
 
-See the [contribution and release guide](CONTRIBUTING.md) to get started.
-Klaas Schoute created the package. [NIPKaart](mailto:hello@nipkaart.nl) maintains it.
+This is an active open-source project. We are always open to people who want to
+use the code or contribute to it.
+
+We've set up a separate document for our
+[contribution guidelines](CONTRIBUTING.md).
+
+Thank you for being involved! :heart_eyes:
 
 ## Setting up development environment
 
-Open the project in a Dev Container or install [uv][uv-install] locally.
-The project uses [pypackage-template][template] and tests wheel installation on Python 3.13, 3.14 and 3.15.
+The simplest way to begin is by utilizing the [Dev Container][devcontainer]
+feature of Visual Studio Code or by opening a CodeSpace directly on GitHub.
+By clicking the button below you immediately start a Dev Container in Visual Studio Code.
 
 [![Open in Dev Containers][devcontainer-shield]][devcontainer]
 
+This Python project relies on [uv][uv] as its dependency manager,
+providing comprehensive management and control over project dependencies.
+
+You need at least:
+
+- Python 3.13+
+- [uv][uv-install]
+
 ### Installation
+
+Install all packages, including all development requirements:
 
 ```bash
 uv sync --locked
 ```
 
+_uv creates a project virtual environment in `.venv` and installs the locked dependencies._
+
 ### Prek
 
-Install the Git hooks and run all checks:
+This repository uses the [prek][prek] framework, all changes
+are linted and tested with each commit. To setup the prek check, run:
 
 ```bash
 uv run prek install
+```
+
+And to run all checks and tests manually, use the following command:
+
+```bash
 uv run prek run --all-files
 ```
 
 ### Testing
 
-Build the source distribution and wheel:
+It uses [pytest](https://docs.pytest.org/en/stable/) as the test framework. To run the tests:
 
 ```bash
-uv build --no-sources
+uv run pytest
 ```
 
-Follow the [wheel verification steps](CONTRIBUTING.md#verify-the-wheel) to test the package outside the checkout.
+### Releases
+
+NIPKaart maintains this package. The [first release][release] requires PyPI Trusted Publishing
+for `NIPKaart/python-mobidrom`, workflow `release.yaml`, and the GitHub environment `release`.
+After CI passes, a maintainer can publish a reviewed GitHub release. The workflow derives
+the package version from the tag and publishes to PyPI. Merging a pull request only updates
+the release draft.
 
 ## License
 
-Copyright (c) 2026 Klaas Schoute. The [MIT license](LICENSE) covers the code.
+Copyright (c) 2026 Klaas Schoute. Contact [NIPKaart](mailto:hello@nipkaart.nl) for maintenance. The [MIT license](LICENSE) covers the code.
 Each dataset has its own publisher, license and attribution requirements.
 
 [client]: https://github.com/NIPKaart/python-mobidrom/issues/2
@@ -104,7 +144,6 @@ Each dataset has its own publisher, license and attribution requirements.
 [nipkaart]: https://nipkaart.nl
 [offstreet]: https://github.com/NIPKaart/offstreet-parking
 [municipal]: https://github.com/NIPKaart/disabled-parking
-[template]: https://github.com/klaasnicolaas/pypackage-template
 [uv-install]: https://docs.astral.sh/uv/getting-started/installation/
 
 <!-- MARKDOWN LINKS & IMAGES -->
@@ -121,3 +160,5 @@ Each dataset has its own publisher, license and attribution requirements.
 [maintenance-shield]: https://img.shields.io/maintenance/yes/2026.svg
 [typing-shield]: https://github.com/NIPKaart/python-mobidrom/actions/workflows/typing.yaml/badge.svg
 [typing-url]: https://github.com/NIPKaart/python-mobidrom/actions/workflows/typing.yaml
+[uv]: https://docs.astral.sh/uv/
+[prek]: https://github.com/j178/prek

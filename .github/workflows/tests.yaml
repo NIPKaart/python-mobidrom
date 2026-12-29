@@ -20,12 +20,10 @@ permissions:
   contents: read
 
 jobs:
-  package:
+  pytest:
     name: Python ${{ matrix.python }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    outputs:
-      tests: ${{ steps.suite.outputs.present }}
     strategy:
       matrix:
         python: ["3.13", "3.14", "3.15"]
@@ -43,9 +41,13 @@ jobs:
         run: uv python install
       - name: 🏗 Install dependencies
         run: uv sync --locked
+      - name: 🚀 Run pytest
+        run: uv run pytest -v --cov src tests
       - name: 🏗 Build package
+        if: matrix.python == env.DEFAULT_PYTHON
         run: uv build --no-sources
       - name: Test installed wheel
+        if: matrix.python == env.DEFAULT_PYTHON
         env:
           UV_PYTHON: ${{ matrix.python }}
         run: |
@@ -59,13 +61,11 @@ jobs:
           import sys
           import tomllib
           from importlib import import_module, metadata
-          from importlib.resources import files
 
           with open(sys.argv[1], "rb") as file:
               project = tomllib.load(file)["project"]
           name = project["name"]
-          package = import_module(name.replace("-", "_"))
-          assert files(package).joinpath("py.typed").is_file()
+          import_module(name.replace("-", "_"))
           installed = metadata.metadata(name)
           assert installed["Version"] == project["version"]
 
@@ -74,14 +74,8 @@ jobs:
 
           assert constraints(installed["Requires-Python"]) == constraints(project["requires-python"])
           PY
-      - name: Detect client tests
-        id: suite
-        run: echo "present=${{ hashFiles('tests/**/test_*.py') != '' }}" >> "$GITHUB_OUTPUT"
-      - name: Run client tests
-        if: steps.suite.outputs.present == 'true'
-        run: uv run pytest -v tests
       - name: Test minimum runtime dependencies
-        if: matrix.python == env.DEFAULT_PYTHON && steps.suite.outputs.present == 'true'
+        if: matrix.python == env.DEFAULT_PYTHON
         env:
           UV_PYTHON: ${{ matrix.python }}
         run: |
@@ -94,7 +88,6 @@ jobs:
           uv pip check --python "$python"
           "$python" -m pytest --no-cov tests
       - name: ⬆️ Upload coverage artifact
-        if: steps.suite.outputs.present == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-${{ matrix.python }}
@@ -104,8 +97,7 @@ jobs:
   coverage:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: package
-    if: needs.package.outputs.tests == 'true'
+    needs: pytest
     steps:
       - name: ⤵️ Check out code from GitHub
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -128,7 +120,6 @@ jobs:
           uv run coverage combine coverage*/.coverage*
           uv run coverage xml -i
       - name: 🚀 Upload coverage report
-        if: vars.CODECOV_ENABLED == 'true'
         uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}

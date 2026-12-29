@@ -17,7 +17,6 @@ permissions:
 jobs:
   release:
     name: Publish to PyPI
-    if: vars.PYPI_PUBLISH_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment: release
     permissions:

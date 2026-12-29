@@ -1,49 +1,29 @@
-# Contributing to MOBIDROM
+# Contributing
 
-NIPKaart maintains this package independently of its collectors. Keep transport and parsing here.
-Municipal selection, moderation and delivery belong in the consuming applications.
+When contributing to this repository, please first discuss the change you wish
+to make via issue, email, or any other method with the owners of this repository
+before making a change.
 
-## Development
+Please note we have a code of conduct, please follow it in all your interactions
+with the project.
 
-Check [existing issues](https://github.com/NIPKaart/python-mobidrom/issues) before opening a change.
-Use a feature branch, link the issue in the pull request and add an appropriate label such as
-`enhancement`, `bugfix` or `documentation`. Follow the [code of conduct](CODE_OF_CONDUCT.md).
+## Issues and feature requests
 
-```sh
-uv sync --locked
-uv run prek install
-uv run ty check examples src tests
-uv run prek run --all-files
-```
+You've found a bug in the source code, a mistake in the documentation or maybe
+you'd like a new feature? You can help us by submitting an issue to our
+[GitHub Repository][github]. Before you create an issue, make sure you search
+the archive, maybe your question was already answered.
 
-CI installs the wheel in a clean environment on each supported Python version.
-Add client tests as `tests/test_*.py` and run them with `uv run pytest`.
-Keep tests offline. Document provenance and reuse terms for any data fixtures.
-Commit the updated uv.lock with dependency changes. Review template updates manually.
+Even better: You could submit a pull request with a fix / new feature!
 
-## Verify the wheel
+## Pull request process
 
-Run from a clean checkout with an empty dist directory.
+1. Search our repository for open or closed [pull requests][prs] that relates
+   to your submission. You don't want to duplicate effort.
 
-```sh
-uv build --no-sources
-check_dir=$(mktemp -d)
-uv venv --python 3.13 "$check_dir/venv"
-python="$check_dir/venv/bin/python"
-uv pip install --python "$python" dist/*.whl
-uv pip check --python "$python"
-"$python" -I -c "import mobidrom; print(mobidrom.__version__)"
-```
+1. You may merge the pull request in once you have the sign-off of two other
+   developers, or if you do not have permission to do that, you may request
+   the second reviewer to merge it for you.
 
-## Releases
-
-A maintainer reviews the changes and release notes after CI passes. The source version stays at
-`0.0.0`. The release workflow derives the version from a published GitHub release tag such as
-`v1.0.0`. A push, pull request or draft release cannot publish the package.
-
-Publishing is disabled by default. Before the first release, verify the PyPI name, configure
-PyPI Trusted Publishing for `NIPKaart/python-mobidrom`, workflow `release.yaml`, environment
-`release`, and configure the GitHub environment with the intended reviewers. No PyPI token is needed.
-Enable the repository variable `PYPI_PUBLISH_ENABLED` with value `true` only when ready.
-Publish the reviewed release, verify the workflow and install the exact published version
-in a fresh environment before updating downstream pins.
+[github]: https://github.com/NIPKaart/python-mobidrom/issues
+[prs]: https://github.com/NIPKaart/python-mobidrom/pulls

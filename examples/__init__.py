@@ -1,1 +1,1 @@
-"""Examples for the MOBIDROM package."""
+"""Examples for this library."""

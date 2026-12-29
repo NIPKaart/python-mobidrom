@@ -1,1 +1,9 @@
-"""Tests for the MOBIDROM package."""
+"""Asynchronous Python client for MOBIDROM."""
+
+from pathlib import Path
+
+
+def load_fixtures(filename: str) -> str:
+    """Load a fixture."""
+    path = Path(__file__).parent / "fixtures" / filename
+    return path.read_text()

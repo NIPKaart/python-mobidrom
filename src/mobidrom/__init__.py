@@ -1,5 +1,10 @@
-"""Python interface to MOBIDROM Parking Light data."""
+"""Asynchronous Python client for MOBIDROM."""
 
-from importlib.metadata import version
+from .exceptions import MOBIDROMConnectionError, MOBIDROMError
+from .mobidrom import MOBIDROM
 
-__version__ = version("mobidrom")
+__all__ = [
+    "MOBIDROM",
+    "MOBIDROMConnectionError",
+    "MOBIDROMError",
+]
