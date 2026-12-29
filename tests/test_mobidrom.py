@@ -25,9 +25,14 @@ ROOT = "/api/systemadapter-mobilithek-exporter/"
 @pytest.mark.parametrize(
     ("feed", "filename", "resource", "count"),
     [
-        (ParkingFeed.DUESSELDORF, "duesseldorf", "parkplaetze-duesseldorf", 2),
-        (ParkingFeed.VRR, "vrr", "vrr-pr", 2),
-        (ParkingFeed.BIELEFELD, "bielefeld", "behindertenparkplaetze-bielefeld", 1),
+        (ParkingFeed.PARKING_DUESSELDORF, "duesseldorf", "parkplaetze-duesseldorf", 2),
+        (ParkingFeed.PR_VRR, "vrr", "vrr-pr", 2),
+        (
+            ParkingFeed.DISABLED_BIELEFELD,
+            "bielefeld",
+            "behindertenparkplaetze-bielefeld",
+            1,
+        ),
     ],
 )
 async def test_publication(
@@ -60,14 +65,14 @@ async def test_publication(
         "parkingSite"
     ]
     first = result.sites[0]
-    if feed is ParkingFeed.DUESSELDORF:
+    if feed is ParkingFeed.PARKING_DUESSELDORF:
         assert first.available_spaces == 0
         assert first.number_of_spaces == 660
         assert first.is_open_now is True
         assert first.last_update == datetime.fromisoformat("2026-12-29T11:08:10.823Z")
         assert result.sites[1].id == "66[P+R Benrath S ]"
         assert result.sites[1].available_spaces is None
-    elif feed is ParkingFeed.VRR:
+    elif feed is ParkingFeed.PR_VRR:
         assert first.last_update is None
         assert first.available_spaces == 262
         assert first.assigned_for is not None
@@ -98,7 +103,7 @@ async def test_http_failure(aresponses: ResponsesMockServer, status: int) -> Non
     )
     async with MOBIDROM() as client:
         with pytest.raises(MOBIDROMConnectionError, match=str(status)):
-            await client.parking_collection(ParkingFeed.VRR)
+            await client.parking_collection(ParkingFeed.PR_VRR)
 
 
 async def test_invalid_json(aresponses: ResponsesMockServer) -> None:
@@ -106,7 +111,7 @@ async def test_invalid_json(aresponses: ResponsesMockServer) -> None:
     aresponses.add(HOST, ROOT + "vrr-pr.json", "GET", '{"parkingPublicationLight":')
     async with MOBIDROM() as client:
         with pytest.raises(MOBIDROMDataError, match="JSON"):
-            await client.parking_collection(ParkingFeed.VRR)
+            await client.parking_collection(ParkingFeed.PR_VRR)
 
 
 @pytest.mark.parametrize("error", [ClientConnectionError, TimeoutError])
@@ -119,7 +124,7 @@ async def test_retry_limit(error: type[Exception]) -> None:
                 patch("mobidrom.mobidrom.asyncio.sleep"),
                 pytest.raises(MOBIDROMConnectionError),
             ):
-                await client.parking_collection(ParkingFeed.VRR)
+                await client.parking_collection(ParkingFeed.PR_VRR)
             assert request.call_count == 2
         assert not session.closed
 
@@ -143,7 +148,7 @@ async def test_read_timeout() -> None:
                 patch.object(response, "read", side_effect=slow_read),
                 pytest.raises(MOBIDROMConnectionError) as exc,
             ):
-                await client.parking_collection(ParkingFeed.VRR)
+                await client.parking_collection(ParkingFeed.PR_VRR)
             assert isinstance(exc.value.__cause__, TimeoutError)
             assert get.call_count == 2
 
@@ -155,3 +160,25 @@ async def test_invalid_parameters() -> None:
     async with MOBIDROM() as client:
         with pytest.raises(ValueError, match="resource URL"):
             await client.parking_collection("https://example.org/feed.json")
+
+
+@pytest.mark.parametrize(
+    ("feed", "filename"),
+    [
+        (ParkingFeed.PARKING_DORTMUND, "parkpltaeze-dortmund.json"),
+        (ParkingFeed.PARKING_NRW, "parken-nrw.json"),
+        (ParkingFeed.PARKING_APCOA, "parking-apcoa.json"),
+        (ParkingFeed.PARKING_BOTTROP, "parking-bottrop.json"),
+        (ParkingFeed.PR_MUENSTER, "parkride-muenster.json"),
+        (ParkingFeed.PR_NRW, "gebndelte-daten-parkride-nrw.json"),
+        (ParkingFeed.DISABLED_NRW, "behindertenparkplaetze-nrw.json"),
+    ],
+)
+async def test_catalog_filenames(
+    aresponses: ResponsesMockServer, feed: ParkingFeed, filename: str
+) -> None:
+    """Keep the original file spelling, including the Dortmund typo."""
+    aresponses.add(HOST, ROOT + filename, "GET", load_fixtures("duesseldorf.json"))
+    async with MOBIDROM() as client:
+        publication = await client.parking_collection(feed)
+    assert publication.resource_url == f"https://{HOST}{ROOT}{filename}"

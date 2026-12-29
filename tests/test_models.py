@@ -110,12 +110,13 @@ def test_invalid_retrieval_time() -> None:
         {"id": 1},
         {"type": None},
         {"numberOfSpaces": False},
-        {"availableSpaces": -1},
+        {"numberOfSpaces": -1},
+        {"availableSpaces": True},
         {"isOpenNow": 0},
         {"lastUpdate": "not-a-date"},
         {"lastUpdate": "2026-12-29T12:00:00"},
         {"assignedFor": [None]},
-        {"assignedFor": [{"availableSpaces": -2}]},
+        {"assignedFor": [{"availableSpaces": False}]},
         {"openingTimesDescription": [1]},
         {"locationAndDimension": None},
         *[
@@ -152,15 +153,69 @@ def test_duplicate_ids() -> None:
         )
 
 
-def test_assignment_error_location() -> None:
-    """Distinguish a negative allocation from general availability."""
+@pytest.mark.parametrize("negative", [-21, -31, -102])
+def test_negative_assignment_preserves_sites(negative: int) -> None:
+    """APCOA customer anomalies must not erase the other source claims."""
     site = {
         **SITE,
-        "id": "parking-apcoa-5720",
-        "assignedFor": [{"user": "customers", "availableSpaces": -21}],
+        "id": "second",
+        "numberOfSpaces": 413,
+        "availableSpaces": 12,
+        "assignedFor": [
+            {"user": "women", "availableSpaces": 0},
+            {"user": "disabled", "availableSpaces": 11},
+            {"user": "customers", "availableSpaces": negative},
+            {"user": "other"},
+        ],
     }
+    result = parse({"parkingPublicationLight": {"parkingSite": [SITE, site]}})
+    assert result.received_count == 2
+    assert result.complete is None
+    first, second = result.sites
+    assert first.id == SITE["id"]
+    assert second.number_of_spaces == 413
+    assert second.available_spaces == 12
+    assert second.assigned_for is not None
+    assert [a.available_spaces for a in second.assigned_for] == [0, 11, None, None]
+    assert [a.invalid_available_spaces for a in second.assigned_for] == [
+        None,
+        None,
+        negative,
+        None,
+    ]
+    assert second.assigned_for[2].raw["availableSpaces"] == negative
+    assert second.raw["assignedFor"][2]["availableSpaces"] == negative
+
+
+def test_assignment_error_location() -> None:
+    """Wrong field types still identify the offending site and assignment."""
+    site = {**SITE, "id": "example", "assignedFor": [{"availableSpaces": "-21"}]}
     with pytest.raises(
-        MOBIDROMDataError,
-        match=r"parking-apcoa-5720.*assignedFor\[0\].*availableSpaces",
+        MOBIDROMDataError, match=r"example.*assignedFor\[0\].*availableSpaces"
     ):
         parse({"parkingPublicationLight": {"parkingSite": [site]}})
+
+
+def test_negative_site_availability() -> None:
+    """A transient negative reading affects only that site's general count."""
+    site = {
+        **SITE,
+        "numberOfSpaces": 588,
+        "availableSpaces": -1,
+        "assignedFor": [{"user": "shortTermParkers", "availableSpaces": 588}],
+    }
+    result = parse(
+        {
+            "parkingPublicationLight": {
+                "parkingSite": [site, {**SITE, "id": "next", "availableSpaces": 0}]
+            }
+        }
+    )
+    first, second = result.sites
+    assert first.number_of_spaces == 588
+    assert first.available_spaces is None
+    assert first.invalid_available_spaces == first.raw["availableSpaces"] == -1
+    assert first.assigned_for is not None
+    assert first.assigned_for[0].available_spaces == 588
+    assert second.available_spaces == 0
+    assert second.invalid_available_spaces is None

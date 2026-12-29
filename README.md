@@ -30,15 +30,59 @@ python -m pip install .
 
 ## Datasets
 
-Use a `ParkingFeed` constant or pass the exact HTTPS distribution URL listed in the catalog. The three reference feeds are:
+Pass a `ParkingFeed` constant or the exact JSON distribution URL to `parking_collection`.
+The 29 entries below link to catalog pages. License identifiers refer to the JSON
+distributions checked on 2026-12-29. Check the linked terms before reuse.
+Regional bundles overlap with individual feeds. Listing a feed does not guarantee
+a nonempty, valid response or complete geographic coverage.
 
-- [Parking facilities in Düsseldorf][garages] with general occupancy where available
-- [Park and Ride locations in the Rhine-Ruhr region][pr]
-- [Accessible parking locations in Bielefeld][accessible]
+### Parking facilities
+
+| Catalog | ParkingFeed member | License |
+| --- | --- | --- |
+| [NRW bundle](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parken-nrw) | `PARKING_NRW` | DL-DE-BY 2.0 |
+| [APAG](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-apag) | `PARKING_APAG` | CC0 1.0 |
+| [APCOA](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parking-apcoa) | `PARKING_APCOA` | DL-DE-BY 2.0 |
+| [Bergkamen](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-bergkamen) | `PARKING_BERGKAMEN` | DL-DE-ZERO 2.0 |
+| [Bielefeld](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-bielefeld) | `PARKING_BIELEFELD` | CC BY 4.0 |
+| [Bottrop](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parking-bottrop) | `PARKING_BOTTROP` | DL-DE-ZERO 2.0 |
+| [Contipark](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-contipark) | `PARKING_CONTIPARK` | DL-DE-BY 2.0 |
+| [Dortmund](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkpltaeze-dortmund) | `PARKING_DORTMUND` | DL-DE-ZERO 2.0 |
+| [Düsseldorf](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-duesseldorf) | `PARKING_DUESSELDORF` | DL-DE-BY 2.0 |
+| [Goldbeck](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-goldbeck) | `PARKING_GOLDBECK` | DL-DE-ZERO 2.0 |
+| [Herne](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-herne) | `PARKING_HERNE` | DL-DE-ZERO 2.0 |
+| [Köln](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-koeln) | `PARKING_KOELN` | DL-DE-ZERO 2.0 |
+| [Wuppertal](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-wuppertal) | `PARKING_WUPPERTAL` | DL-DE-ZERO 2.0 |
+
+### Park and Ride
+
+| Catalog | ParkingFeed member | License |
+| --- | --- | --- |
+| [NRW bundle](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/gebndelte-daten-parkride-nrw) | `PR_NRW` | CC BY-SA 4.0 |
+| [VRR](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkride-vrr) | `PR_VRR` | CC BY 4.0 |
+| [Bielefeld](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/pr-bielefeld) | `PR_BIELEFELD` | CC BY 4.0 |
+| [Bonn](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/pr-bonn) | `PR_BONN` | DL-DE-ZERO 2.0 |
+| [Bottrop](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/pr-bottrop) | `PR_BOTTROP` | DL-DE-ZERO 2.0 |
+| [Dortmund](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/pr-dortmund) | `PR_DORTMUND` | DL-DE-ZERO 2.0 |
+| [Herne](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/pr-herne) | `PR_HERNE` | DL-DE-ZERO 2.0 |
+| [Köln](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/pr-koeln) | `PR_KOELN` | DL-DE-ZERO 2.0 |
+| [Münster](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkride-muenster) | `PR_MUENSTER` | DL-DE-ZERO 2.0 |
+| [Oberhausen](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/pr-oberhausen) | `PR_OBERHAUSEN` | DL-DE-ZERO 2.0 |
+
+### Accessible parking
+
+| Catalog | ParkingFeed member | License |
+| --- | --- | --- |
+| [NRW bundle](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/behindertenparkplaetze-nrw) | `DISABLED_NRW` | CC BY 4.0 |
+| [Bielefeld](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/behindertenparkplaetze-bielefeld) | `DISABLED_BIELEFELD` | CC BY 4.0 |
+| [Bottrop](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/behindertenparkplaetze-bottrop) | `DISABLED_BOTTROP` | DL-DE-ZERO 2.0 |
+| [Dortmund](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/behindertenparkplaetze-dortmund) | `DISABLED_DORTMUND` | DL-DE-ZERO 2.0 |
+| [Gelsenkirchen](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/behindertenparkplaetze-gelsenkirchen) | `DISABLED_GELSENKIRCHEN` | DL-DE-ZERO 2.0 |
+| [Köln](https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/behindertenparkplaetze-koeln) | `DISABLED_KOELN` | DL-DE-ZERO 2.0 |
 
 One location can represent multiple spaces. A garage's general free-space count cannot tell you whether an accessible bay is available.
 
-### Example
+## Example
 
 Read P+R sites without guessing a URL from a city name:
 
@@ -51,7 +95,7 @@ from mobidrom import MOBIDROM, ParkingFeed
 async def main() -> None:
     """Fetch one publication and inspect the first record."""
     async with MOBIDROM(request_timeout=10) as client:
-        publication = await client.parking_collection(ParkingFeed.VRR)
+        publication = await client.parking_collection(ParkingFeed.PR_VRR)
         print(publication.received_count, publication.fetched_at)
         site = publication.sites[0]
         print(site.id, site.name, site.latitude, site.longitude)
@@ -61,7 +105,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-See [the three-feed example](examples/parking.py) for all resource constants. For other feeds, copy the JSON resource URL under `https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/`. The client does not follow redirects.
+See [the three-feed example](examples/parking.py) for one resource per product. For other feeds, copy the JSON resource URL under `https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/`. The client does not follow redirects.
 
 ## Reading a publication
 
@@ -70,13 +114,24 @@ See [the three-feed example](examples/parking.py) for all resource constants. Fo
 - `number_of_spaces`, `available_spaces` and `is_open_now` are separate claims. Unknown values stay `None`. An assignment such as `user="disabled"` does not establish a current free-space count. Inspect `assigned_for` separately.
 - `raw` on publications, sites and assignments retains unmodeled source fields. Display coordinates are checked for valid latitude and longitude ranges. Callers must still check local bounds and access restrictions.
 
+### Negative availability readings
+
+APCOA and the NRW bundle sometimes report negative `assignedFor[].availableSpaces`
+for customers. Dortmund has also reported a negative site-level count.
+At either level, a negative integer means the individual reading is unusable.
+The client sets only that reading to `None` and exposes the negative value via
+`invalid_available_spaces` on the affected `ParkingSite` or `Assignment`. It preserves the site, its other assignments and all raw data.
+For example, a source value of `-21` gives `assignment.available_spaces is None`
+and `assignment.invalid_available_spaces == -21`. A missing value leaves both
+fields unset (`None`), while a reported zero stays zero. No total is recalculated.
+
 To replay a saved response, call `ParkingPublication.from_dict(payload, resource_url=url, fetched_at=timestamp)` with its original timezone-aware retrieval time.
 
 ## Failures
 
 Catch `MOBIDROMError` for client failures. `MOBIDROMConnectionError` covers transport failures and unexpected HTTP status codes. Each attempt includes reading the response body and defaults to ten seconds. The client retries connection errors, timeouts and HTTP 502, 503 or 504 once after half a second. It leaves caller-supplied sessions open.
 
-`MOBIDROMDataError` rejects malformed JSON, empty publications, duplicate IDs, missing IDs or types, invalid display points and invalid counts, including negative values in assignments. No partial collection is returned. Invalid resource URLs or timeout settings raise `ValueError`.
+`MOBIDROMDataError` rejects malformed JSON, empty publications, duplicate IDs, missing IDs or types, invalid display points and negative capacities and incorrectly typed counts. No partial collection is returned. Invalid resource URLs or timeout settings raise `ValueError`.
 
 ## Use cases
 
@@ -157,9 +212,6 @@ Copyright (c) 2026 Klaas Schoute. Contact [NIPKaart](mailto:hello@nipkaart.nl) f
 Each dataset has its own publisher, license and attribution requirements.
 
 [release]: https://github.com/NIPKaart/python-mobidrom/issues/3
-[garages]: https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-duesseldorf
-[pr]: https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkride-vrr
-[accessible]: https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/behindertenparkplaetze-bielefeld
 [nipkaart]: https://nipkaart.nl
 [offstreet]: https://github.com/NIPKaart/offstreet-parking
 [municipal]: https://github.com/NIPKaart/disabled-parking

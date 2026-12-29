@@ -17,12 +17,12 @@ def _optional[T](data: dict, key: str, kind: type[T]) -> T | None:
     return value
 
 
-def _count(data: dict, key: str) -> int | None:
-    value = _optional(data, key, int)
+def _availability(data: dict) -> tuple[int | None, int | None]:
+    """Separate usable counts from negative source values at either level."""
+    value = _optional(data, "availableSpaces", int)
     if value is not None and value < 0:
-        msg = f"Negative {key}"
-        raise MOBIDROMDataError(msg)
-    return value
+        return None, value
+    return value, None
 
 
 def _time(data: dict, key: str) -> datetime | None:
@@ -72,6 +72,7 @@ class Assignment:
     vehicle_type: str | None
     fuel_type: str | None
     raw: dict[str, Any] = field(repr=False)
+    invalid_available_spaces: int | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Assignment:
@@ -79,10 +80,12 @@ class Assignment:
         if not isinstance(data, dict):
             msg = "Invalid assignedFor entry"
             raise MOBIDROMDataError(msg)
+        available, invalid = _availability(data)
         return cls(
             type_of_assignment=_optional(data, "typeOfAssignment", str),
             user=_optional(data, "user", str),
-            available_spaces=_count(data, "availableSpaces"),
+            available_spaces=available,
+            invalid_available_spaces=invalid,
             vehicle_type=_optional(data, "vehicleType", str),
             fuel_type=_optional(data, "fuelType", str),
             raw=data,
@@ -124,6 +127,7 @@ class ParkingSite:
     last_update: datetime | None
     assigned_for: tuple[Assignment, ...] | None
     raw: dict[str, Any] = field(repr=False)
+    invalid_available_spaces: int | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> ParkingSite:
@@ -136,6 +140,11 @@ class ParkingSite:
         if not identity or not identity.strip() or not kind or not kind.strip():
             msg = "Missing parkingSite id or type"
             raise MOBIDROMDataError(msg)
+        capacity = _optional(data, "numberOfSpaces", int)
+        if capacity is not None and capacity < 0:
+            msg = "Negative numberOfSpaces"
+            raise MOBIDROMDataError(msg)
+        available, invalid = _availability(data)
         location = _optional(data, "locationAndDimension", dict) or {}
         point = _optional(location, "coordinatesForDisplay", dict) or {}
         return cls(
@@ -151,8 +160,9 @@ class ParkingSite:
             is_open_now=_optional(data, "isOpenNow", bool),
             temporary_closed=_optional(data, "temporaryClosed", bool),
             free_parking=_optional(data, "freeParking", bool),
-            number_of_spaces=_count(data, "numberOfSpaces"),
-            available_spaces=_count(data, "availableSpaces"),
+            number_of_spaces=capacity,
+            available_spaces=available,
+            invalid_available_spaces=invalid,
             last_update=_time(data, "lastUpdate"),
             assigned_for=_assignments(data),
             raw=data,
