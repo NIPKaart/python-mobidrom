@@ -3,72 +3,113 @@
 from __future__ import annotations
 
 import asyncio
-import socket
-from dataclasses import dataclass
+import json
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from importlib import metadata
-from typing import Any, Self
+from math import isfinite
+from typing import Self
 
-from aiohttp import ClientError, ClientSession
-from aiohttp.hdrs import METH_GET
+from aiohttp import (
+    ClientConnectionError,
+    ClientError,
+    ClientResponseError,
+    ClientSession,
+)
 from yarl import URL
 
 from .const import API_HOST, API_PATH
-from .exceptions import MOBIDROMConnectionError
+from .exceptions import MOBIDROMConnectionError, MOBIDROMDataError
+from .models import ParkingPublication
 
-VERSION: str = metadata.version(__package__)  # ty:ignore[invalid-argument-type]
+VERSION = metadata.version("mobidrom")
+
+
+def _resource(value: str) -> URL:
+    url = URL(str(value))
+    if (
+        url.scheme != "https"
+        or url.host != API_HOST
+        or url.port != 443
+        or url.user is not None
+        or not url.path.startswith(API_PATH)
+        or not url.path.endswith(".json")
+        or url.fragment
+    ):
+        msg = "Expected a MOBIDROM Parking Light JSON resource URL"
+        raise ValueError(msg)
+    return url
 
 
 @dataclass
 class MOBIDROM:
-    """Main class for handling connections with the MOBIDROM API."""
+    """Fetch one Parking Light distribution per call."""
 
     request_timeout: float = 10.0
     session: ClientSession | None = None
+    _close_session: bool = field(default=False, init=False)
 
-    _close_session: bool = False
-    _base_url = URL.build(scheme="https", host=API_HOST, path=API_PATH)
+    def __post_init__(self) -> None:
+        """Require a finite, positive timeout per attempt."""
+        if not isfinite(self.request_timeout) or self.request_timeout <= 0:
+            msg = "request_timeout must be positive and finite"
+            raise ValueError(msg)
 
-    async def _request(
-        self,
-        uri: str,
-        *,
-        method: str = METH_GET,
-        params: dict[str, Any] | None = None,
-    ) -> Any:
-        """Handle a request to the MOBIDROM API."""
-        url = self._base_url.join(URL(uri))
+    async def parking_collection(self, resource_url: str) -> ParkingPublication:
+        """Fetch the exact catalog resource, retrying transient failures once."""
+        url = _resource(resource_url)
+        try:
+            body = await self._download(url)
+        except (ClientError, TimeoutError) as err:
+            msg = f"Could not retrieve {url}: {err}"
+            raise MOBIDROMConnectionError(msg) from err
 
-        headers = {
-            "Accept": "application/json",
-            "User-Agent": f"PythonMOBIDROM/{VERSION}",
-        }
+        fetched_at = datetime.now(UTC)
+        try:
+            data = json.loads(body)
+        except ValueError as err:
+            msg = f"Invalid JSON from {url}"
+            raise MOBIDROMDataError(msg) from err
+        return ParkingPublication.from_dict(
+            data, resource_url=str(url), fetched_at=fetched_at
+        )
 
+    async def _download(self, url: URL) -> bytes:
+        """Retry only transient transport and gateway failures."""
+        try:
+            return await self._request(url)
+        except ClientResponseError as err:
+            if err.status not in {502, 503, 504}:
+                raise
+        except (ClientConnectionError, TimeoutError):
+            pass
+        await asyncio.sleep(0.5)
+        return await self._request(url)
+
+    async def _request(self, url: URL) -> bytes:
+        """Read the entire body within the deadline, including octet-stream JSON."""
         if self.session is None:
             self.session = ClientSession()
             self._close_session = True
-
-        try:
-            async with asyncio.timeout(self.request_timeout):
-                response = await self.session.request(
-                    method,
-                    url,
-                    params=params,
-                    headers=headers,
-                )
+        headers = {
+            "Accept": "application/json, application/octet-stream",
+            "User-Agent": f"PythonMOBIDROM/{VERSION}",
+        }
+        async with asyncio.timeout(self.request_timeout):
+            async with self.session.get(
+                url, headers=headers, allow_redirects=False
+            ) as response:
                 response.raise_for_status()
-        except TimeoutError as exception:
-            msg = "Timeout occurred while connecting to the API."
-            raise MOBIDROMConnectionError(msg) from exception
-        except (ClientError, socket.gaierror) as exception:
-            msg = "Error occurred while communicating with the API."
-            raise MOBIDROMConnectionError(msg) from exception
-
-        return await response.json()
+                if response.status != 200:
+                    msg = f"Expected HTTP 200 from {url}, got {response.status}"
+                    raise MOBIDROMConnectionError(msg)
+                return await response.read()
 
     async def close(self) -> None:
-        """Close open client session."""
+        """Release only sessions created by the client."""
         if self.session and self._close_session:
             await self.session.close()
+            self.session = None
 
     async def __aenter__(self) -> Self:
         """Async enter."""

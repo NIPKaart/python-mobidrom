@@ -1,0 +1,38 @@
+{
+  "modelBaseVersion": "3",
+  "parkingPublicationLight": {
+    "publicationTime": "2026-12-29T11:12:02.900712576Z",
+    "parkingSite": [
+      {
+        "id": "46[PH 46 - SCHADOW ARKADEN]",
+        "lastUpdate": "2026-12-29T11:08:10.823Z",
+        "type": "carPark",
+        "name": "PH 46 - SCHADOW ARKADEN",
+        "description": "SCHADOW ARKADEN",
+        "isOpenNow": true,
+        "numberOfSpaces": 660,
+        "availableSpaces": 0,
+        "occupancyTrend": "decreasing",
+        "locationAndDimension": {
+          "coordinatesForDisplay": {
+            "latitude": 51.22502899169922,
+            "longitude": 6.781965255737305
+          }
+        }
+      },
+      {
+        "id": "66[P+R Benrath S ]",
+        "lastUpdate": "2026-12-29T11:00:10.002Z",
+        "type": "carPark",
+        "name": "P+R Benrath S ",
+        "description": "Park and Ride Benrath S",
+        "locationAndDimension": {
+          "coordinatesForDisplay": {
+            "latitude": 51.162349700927734,
+            "longitude": 6.878329277038574
+          }
+        }
+      }
+    ]
+  }
+}

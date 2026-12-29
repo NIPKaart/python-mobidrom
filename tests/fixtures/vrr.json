@@ -1,0 +1,62 @@
+{
+  "modelBaseVersion": "3",
+  "parkingPublicationLight": {
+    "publicationTime": "2026-12-01T00:00:00.693261865Z",
+    "parkingSite": [
+      {
+        "id": "park-and-ride-vrr-1271",
+        "type": "other",
+        "name": "Dortmund Hafen",
+        "operatorInformation": [
+          "StadtDo"
+        ],
+        "freeParking": true,
+        "zoneDescription": [
+          "ifopt: de:05913:201",
+          "name: Dortmund Hafen",
+          "nameWithoutLocality: Hafen",
+          "place: Dortmund"
+        ],
+        "numberOfSpaces": 430,
+        "availableSpaces": 262,
+        "assignedFor": [
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "disabled"
+          },
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "women"
+          },
+          {
+            "typeOfAssignment": "onlyFor",
+            "user": "familys"
+          }
+        ],
+        "locationAndDimension": {
+          "coordinatesForDisplay": {
+            "latitude": 51.522748,
+            "longitude": 7.44387
+          }
+        }
+      },
+      {
+        "id": "park-and-ride-vrr-1276",
+        "type": "other",
+        "name": "P&R Oespel S",
+        "zoneDescription": [
+          "ifopt: de:05913:1235",
+          "name: Dortmund Auf der Linnert",
+          "nameWithoutLocality: Auf der Linnert",
+          "place: Dortmund"
+        ],
+        "locationAndDimension": {
+          "coordinatesForDisplay": {
+            "latitude": 51.4882174,
+            "longitude": 7.3846263
+          }
+        }
+      }
+    ]
+  }
+}

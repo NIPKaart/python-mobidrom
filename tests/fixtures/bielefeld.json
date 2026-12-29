@@ -1,0 +1,22 @@
+{
+  "modelBaseVersion": "3",
+  "parkingPublicationLight": {
+    "publicationTime": "2026-12-23T09:00:44.940246479Z",
+    "parkingSite": [
+      {
+        "id": "parking-disabled-bielefeld-91",
+        "type": "other",
+        "name": "Naturstadion (Freibad Jöllenbeck)",
+        "description": "Behindertenparkplätze",
+        "numberOfSpaces": 2,
+        "locationAndDimension": {
+          "locationDescriptor": "Jöllenbeck",
+          "coordinatesForDisplay": {
+            "latitude": 52.086584,
+            "longitude": 8.528467
+          }
+        }
+      }
+    ]
+  }
+}
