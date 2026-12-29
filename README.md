@@ -18,7 +18,7 @@ An unofficial Python package for MOBIDROM Parking Light data in North Rhine-West
 ## About
 
 MOBIDROM publishes parking information from municipalities, transport networks and parking operators.
-The package includes the asynchronous HTTP client. Public methods for retrieving Parking Light datasets are [in development][client].
+The asynchronous client retrieves a single JSON publication from a catalog resource URL and preserves the original site records.
 
 ## Installation
 
@@ -30,7 +30,7 @@ python -m pip install .
 
 ## Datasets
 
-The first client will target three kinds of Parking Light feeds:
+Use a `ParkingFeed` constant or pass the exact HTTPS distribution URL listed in the catalog. The three reference feeds are:
 
 - [Parking facilities in Düsseldorf][garages] with general occupancy where available
 - [Park and Ride locations in the Rhine-Ruhr region][pr]
@@ -40,23 +40,43 @@ One location can represent multiple spaces. A garage's general free-space count 
 
 ### Example
 
-Open and close a client without requesting data:
+Read P+R sites without guessing a URL from a city name:
 
 ```python
 import asyncio
 
-from mobidrom import MOBIDROM
+from mobidrom import MOBIDROM, ParkingFeed
 
 
 async def main() -> None:
-    """Open a client with a ten-second request timeout."""
+    """Fetch one publication and inspect the first record."""
     async with MOBIDROM(request_timeout=10) as client:
-        print(client.request_timeout)
+        publication = await client.parking_collection(ParkingFeed.VRR)
+        print(publication.received_count, publication.fetched_at)
+        site = publication.sites[0]
+        print(site.id, site.name, site.latitude, site.longitude)
 
 
 if __name__ == "__main__":
     asyncio.run(main())
 ```
+
+See [the three-feed example](examples/parking.py) for all resource constants. For other feeds, copy the JSON resource URL under `https://www.mobilitaetsdaten.nrw/api/systemadapter-mobilithek-exporter/`. The client does not follow redirects.
+
+## Reading a publication
+
+- `received_count` counts the sites in this response. The feeds provide no independent expected total, so `complete` is `None`. A successful request cannot establish municipal coverage.
+- `fetched_at` is UTC retrieval completion. `publication_time` belongs to the feed. A site's `last_update` belongs to that record. Missing timestamps stay `None`. Datetimes retain their offsets and raw strings retain source precision.
+- `number_of_spaces`, `available_spaces` and `is_open_now` are separate claims. Unknown values stay `None`. An assignment such as `user="disabled"` does not establish a current free-space count. Inspect `assigned_for` separately.
+- `raw` on publications, sites and assignments retains unmodeled source fields. Display coordinates are checked for valid latitude and longitude ranges. Callers must still check local bounds and access restrictions.
+
+To replay a saved response, call `ParkingPublication.from_dict(payload, resource_url=url, fetched_at=timestamp)` with its original timezone-aware retrieval time.
+
+## Failures
+
+Catch `MOBIDROMError` for client failures. `MOBIDROMConnectionError` covers transport failures and unexpected HTTP status codes. Each attempt includes reading the response body and defaults to ten seconds. The client retries connection errors, timeouts and HTTP 502, 503 or 504 once after half a second. It leaves caller-supplied sessions open.
+
+`MOBIDROMDataError` rejects malformed JSON, empty publications, duplicate IDs, missing IDs or types, invalid display points and invalid counts, including negative values in assignments. No partial collection is returned. Invalid resource URLs or timeout settings raise `ValueError`.
 
 ## Use cases
 
@@ -136,7 +156,6 @@ the release draft.
 Copyright (c) 2026 Klaas Schoute. Contact [NIPKaart](mailto:hello@nipkaart.nl) for maintenance. The [MIT license](LICENSE) covers the code.
 Each dataset has its own publisher, license and attribution requirements.
 
-[client]: https://github.com/NIPKaart/python-mobidrom/issues/2
 [release]: https://github.com/NIPKaart/python-mobidrom/issues/3
 [garages]: https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-duesseldorf
 [pr]: https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkride-vrr
