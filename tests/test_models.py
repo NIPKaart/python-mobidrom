@@ -142,12 +142,30 @@ def test_invalid_second_site(change: dict) -> None:
 
 
 def test_duplicate_ids() -> None:
-    """Do not silently pick one location for a shared identifier."""
-    with pytest.raises(MOBIDROMDataError, match="Duplicate"):
+    """Preserve conflicting Bottrop-style rows and exact repeats in order."""
+    first = {**SITE, "id": "11", "numberOfSpaces": 45}
+    other = {
+        **first,
+        "numberOfSpaces": 71,
+        "locationAndDimension": {
+            "coordinatesForDisplay": {"longitude": 6.8, "latitude": 51.3}
+        },
+    }
+    rows = [first, SITE, other, {**SITE, "id": "12"}, other, SITE]
+    result = parse({"parkingPublicationLight": {"parkingSite": rows}})
+    assert result.received_count == len(rows)
+    assert result.duplicate_ids == {"11", SITE["id"]}
+    assert [site.raw for site in result.sites] == rows
+    assert result.complete is None
+
+
+def test_malformed_duplicate() -> None:
+    """Repeated IDs must not bypass validation."""
+    with pytest.raises(MOBIDROMDataError, match="Negative numberOfSpaces"):
         parse(
             {
                 "parkingPublicationLight": {
-                    "parkingSite": [SITE, {**SITE, "name": "Other"}]
+                    "parkingSite": [SITE, {**SITE, "numberOfSpaces": -1}]
                 }
             }
         )
@@ -169,6 +187,7 @@ def test_negative_assignment_preserves_sites(negative: int) -> None:
         ],
     }
     result = parse({"parkingPublicationLight": {"parkingSite": [SITE, site]}})
+    assert not result.duplicate_ids
     assert result.received_count == 2
     assert result.complete is None
     first, second = result.sites

@@ -109,7 +109,8 @@ See [the three-feed example](examples/parking.py) for one resource per product. 
 
 ## Reading a publication
 
-- `received_count` counts the sites in this response. The feeds provide no independent expected total, so `complete` is `None`. A successful request cannot establish municipal coverage.
+- `sites` preserves every row in source order. `received_count` counts rows, including repeats. Check `duplicate_ids` before indexing by ID or summing capacity. In Bottrop, rows sharing an ID can have different coordinates and capacities. The client never picks a winner or invents IDs.
+- The feeds provide no independent expected total, so `complete` is `None`. A successful request cannot establish municipal coverage.
 - `fetched_at` is UTC retrieval completion. `publication_time` belongs to the feed. A site's `last_update` belongs to that record. Missing timestamps stay `None`. Datetimes retain their offsets and raw strings retain source precision.
 - `number_of_spaces`, `available_spaces` and `is_open_now` are separate claims. Unknown values stay `None`. An assignment such as `user="disabled"` does not establish a current free-space count. Inspect `assigned_for` separately.
 - `raw` on publications, sites and assignments retains unmodeled source fields. Display coordinates are checked for valid latitude and longitude ranges. Callers must still check local bounds and access restrictions.
@@ -131,7 +132,7 @@ To replay a saved response, call `ParkingPublication.from_dict(payload, resource
 
 Catch `MOBIDROMError` for client failures. `MOBIDROMConnectionError` covers transport failures and unexpected HTTP status codes. Each attempt includes reading the response body and defaults to ten seconds. The client retries connection errors, timeouts and HTTP 502, 503 or 504 once after half a second. It leaves caller-supplied sessions open.
 
-`MOBIDROMDataError` rejects malformed JSON, empty publications, duplicate IDs, missing IDs or types, invalid display points and negative capacities and incorrectly typed counts. No partial collection is returned. Invalid resource URLs or timeout settings raise `ValueError`.
+`MOBIDROMDataError` rejects malformed JSON, empty publications, missing IDs or types, invalid display points, negative capacities and incorrectly typed counts. No partial collection is returned. Invalid resource URLs or timeout settings raise `ValueError`.
 
 ## Use cases
 

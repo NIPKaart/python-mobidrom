@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
@@ -182,14 +183,20 @@ class ParkingPublication:
 
     @property
     def received_count(self) -> int:
-        """Return the number of unique sites received in this response."""
+        """Return the number of source rows received in this response."""
         return len(self.sites)
+
+    @property
+    def duplicate_ids(self) -> frozenset[str]:
+        """Return source IDs shared by multiple rows in this publication."""
+        counts = Counter(site.id for site in self.sites)
+        return frozenset(key for key, count in counts.items() if count > 1)
 
     @classmethod
     def from_dict(
         cls, data: dict[str, Any], *, resource_url: str, fetched_at: datetime
     ) -> ParkingPublication:
-        """Reject the entire publication on malformed or duplicate rows."""
+        """Validate every row and preserve repeated IDs in source order."""
         if fetched_at.utcoffset() is None:
             msg = "Missing timezone for fetched_at"
             raise MOBIDROMDataError(msg)
@@ -202,7 +209,6 @@ class ParkingPublication:
             msg = "Missing or empty parkingSite list"
             raise MOBIDROMDataError(msg)
         sites = []
-        seen = set()
         for index, row in enumerate(rows):
             try:
                 site = ParkingSite.from_dict(row)
@@ -210,10 +216,6 @@ class ParkingPublication:
                 identity = row.get("id") if isinstance(row, dict) else None
                 msg = f"parkingSite[{index}] (id={identity!r}): {err}"
                 raise MOBIDROMDataError(msg) from err
-            if site.id in seen:
-                msg = f"Duplicate parkingSite id: {site.id!r}"
-                raise MOBIDROMDataError(msg)
-            seen.add(site.id)
             sites.append(site)
         return cls(
             resource_url,
