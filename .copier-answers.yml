@@ -1,0 +1,16 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: 3b83ca5db995087b5e664bbede5f5c9ff6860e65
+_src_path: https://github.com/klaasnicolaas/pypackage-template.git
+author_email: hello@student-techlife.com
+author_name: Klaas Schoute
+bluesky_on_release: false
+github_sponsors: false
+github_username: NIPKaart
+kofi_funding: false
+package_name: mobidrom
+project_name: MOBIDROM
+project_short_description: Asynchronous Python client for MOBIDROM Parking Light data
+project_slug: mobidrom
+run_uv_sync: false
+software_license: MIT License
+use_community_defaults: false
