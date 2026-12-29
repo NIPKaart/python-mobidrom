@@ -2,8 +2,8 @@
 name = "mobidrom"
 version = "0.0.0"
 description = "Asynchronous Python client for MOBIDROM Parking Light data"
-authors = [{ name="Klaas Schoute", email="hello@student-techlife.com"}]
-maintainers = [{name="Klaas Schoute", email="hello@student-techlife.com"}]
+authors = [{ name = "Klaas Schoute" }]
+maintainers = [{ name = "NIPKaart", email = "hello@nipkaart.nl" }]
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.13"

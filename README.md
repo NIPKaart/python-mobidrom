@@ -1,31 +1,123 @@
 # MOBIDROM
 
-[![Tests](https://github.com/NIPKaart/python-mobidrom/actions/workflows/tests.yaml/badge.svg)](https://github.com/NIPKaart/python-mobidrom/actions/workflows/tests.yaml)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+<!-- PROJECT SHIELDS -->
+![Python Versions][python-versions-shield]
+![Project Stage][project-stage-shield]
+![Project Maintenance][maintenance-shield]
+[![License][license-shield]](LICENSE)
 
-Python package for [MOBIDROM](https://www.mobilitaetsdaten.nrw/) Parking Light data in North Rhine-Westphalia.
-The initial build provides package metadata and a typed import. The [asynchronous client](https://github.com/NIPKaart/python-mobidrom/issues/2) is planned for a later change.
+[![GitHub Activity][commits-shield]][commits-url]
+[![GitHub Last Commit][last-commit-shield]][commits-url]
+[![Open in Dev Containers][devcontainer-shield]][devcontainer]
 
-## Install from source
+[![Build Status][build-shield]][build-url]
+[![Typing Status][typing-shield]][typing-url]
 
-The distribution and import names are both `mobidrom`. Python 3.13 or newer is required.
-CI tests Python 3.13, 3.14 and 3.15. Both NIPKaart collectors currently require Python 3.14 or newer.
+An unofficial Python package for MOBIDROM Parking Light data in North Rhine-Westphalia, Germany.
 
-From a checkout with [uv](https://docs.astral.sh/uv/) installed, run:
+## About
 
-```sh
-uv sync --locked
-uv run python -c "import mobidrom; print(mobidrom.__version__)"
+MOBIDROM publishes parking information from municipalities, transport networks and parking operators.
+The package currently provides an installable Python module. Follow the [async client work][client] for data retrieval.
+
+## Installation
+
+The distribution and import name is `mobidrom`. Until the [first PyPI release][release], install from a checkout with Python 3.13 or newer:
+
+```bash
+python -m pip install .
 ```
 
-The development version is `0.0.0`. The [first PyPI release](https://github.com/NIPKaart/python-mobidrom/issues/3) is pending.
+## Datasets
+
+The first client will target three kinds of Parking Light feeds:
+
+- [Parking facilities in Düsseldorf][garages] with general occupancy where available
+- [Park and Ride locations in the Rhine-Ruhr region][pr]
+- [Accessible parking locations in Bielefeld][accessible]
+
+One location can represent multiple spaces. A garage's general free-space count cannot tell you whether an accessible bay is available.
+
+## Example
+
+Check which version you installed:
+
+```python
+import mobidrom
+
+print(mobidrom.__version__)
+```
+
+## Use cases
+
+[NIPKaart][nipkaart] helps European disability parking card holders plan where to park.
+Its [offstreet collector][offstreet] and [municipal collector][municipal] are the first planned users of the package.
+Both collectors require Python 3.14 or newer.
 
 ## Contributing
 
-See the [development and release guide](CONTRIBUTING.md). The project uses
-[klaasnicolaas/pypackage-template](https://github.com/klaasnicolaas/pypackage-template).
+See the [contribution and release guide](CONTRIBUTING.md) to get started.
+Klaas Schoute created the package. [NIPKaart](mailto:hello@nipkaart.nl) maintains it.
 
-## Licensing
+## Setting up development environment
 
-The [MIT license](LICENSE) covers the code. Each data distribution has its own publisher,
-reuse terms and attribution requirements. Check those terms before redistributing data or fixtures.
+Open the project in a Dev Container or install [uv][uv-install] locally.
+The project uses [pypackage-template][template] and tests wheel installation on Python 3.13, 3.14 and 3.15.
+
+[![Open in Dev Containers][devcontainer-shield]][devcontainer]
+
+### Installation
+
+```bash
+uv sync --locked
+```
+
+### Prek
+
+Install the Git hooks and run all checks:
+
+```bash
+uv run prek install
+uv run prek run --all-files
+```
+
+### Testing
+
+Build the source distribution and wheel:
+
+```bash
+uv build --no-sources
+```
+
+Follow the [wheel verification steps](CONTRIBUTING.md#verify-the-wheel) to test the package outside the checkout.
+
+## License
+
+Copyright (c) 2026 Klaas Schoute. The [MIT license](LICENSE) covers the code.
+Each dataset has its own publisher, license and attribution requirements.
+
+[client]: https://github.com/NIPKaart/python-mobidrom/issues/2
+[release]: https://github.com/NIPKaart/python-mobidrom/issues/3
+[garages]: https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkplaetze-duesseldorf
+[pr]: https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/parkride-vrr
+[accessible]: https://www.mobilitaetsdaten.nrw/api/ckan/en/dataset/behindertenparkplaetze-bielefeld
+[nipkaart]: https://nipkaart.nl
+[offstreet]: https://github.com/NIPKaart/offstreet-parking
+[municipal]: https://github.com/NIPKaart/disabled-parking
+[template]: https://github.com/klaasnicolaas/pypackage-template
+[uv-install]: https://docs.astral.sh/uv/getting-started/installation/
+
+<!-- MARKDOWN LINKS & IMAGES -->
+[python-versions-shield]: https://img.shields.io/badge/python-3.13%20%7C%203.14%20%7C%203.15-blue
+[project-stage-shield]: https://img.shields.io/badge/project%20stage-in%20development-orange
+[license-shield]: https://img.shields.io/badge/license-MIT-blue.svg
+[build-shield]: https://github.com/NIPKaart/python-mobidrom/actions/workflows/tests.yaml/badge.svg
+[build-url]: https://github.com/NIPKaart/python-mobidrom/actions/workflows/tests.yaml
+[commits-shield]: https://img.shields.io/github/commit-activity/y/NIPKaart/python-mobidrom.svg
+[commits-url]: https://github.com/NIPKaart/python-mobidrom/commits/main
+[devcontainer-shield]: https://img.shields.io/static/v1?label=Dev%20Containers&message=Open&color=blue&logo=visualstudiocode
+[devcontainer]: https://vscode.dev/redirect?url=vscode://ms-vscode-remote.remote-containers/cloneInVolume?url=https://github.com/NIPKaart/python-mobidrom
+[last-commit-shield]: https://img.shields.io/github/last-commit/NIPKaart/python-mobidrom.svg
+[maintenance-shield]: https://img.shields.io/maintenance/yes/2026.svg
+[typing-shield]: https://github.com/NIPKaart/python-mobidrom/actions/workflows/typing.yaml/badge.svg
+[typing-url]: https://github.com/NIPKaart/python-mobidrom/actions/workflows/typing.yaml

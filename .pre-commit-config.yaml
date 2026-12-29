@@ -108,6 +108,7 @@ repos:
         name: 🧪 Running tests and test coverage with pytest
         language: system
         types: [python]
+        files: ^tests/(.*/)?test_.*\.py$
         entry: uv run pytest
         pass_filenames: false
       - id: trailing-whitespace

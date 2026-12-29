@@ -12,11 +12,12 @@ Use a feature branch, link the issue in the pull request and add an appropriate 
 ```sh
 uv sync --locked
 uv run prek install
-uv run pytest
 uv run ty check examples src tests
 uv run prek run --all-files
 ```
 
+CI installs the wheel in a clean environment on each supported Python version.
+Add client tests as `tests/test_*.py` and run them with `uv run pytest`.
 Keep tests offline. Document provenance and reuse terms for any data fixtures.
 Commit the updated uv.lock with dependency changes. Review template updates manually.
 
